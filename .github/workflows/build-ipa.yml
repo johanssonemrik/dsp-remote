@@ -15,7 +15,7 @@ jobs:
       matrix:
         mac: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.mac }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Stop if the other Mac got here first
         id: turn
@@ -33,8 +33,11 @@ jobs:
       - name: Make the Xcode project
         if: steps.turn.outputs.go == 'yes'
         run: |
-          brew install xcodegen
-          xcodegen generate
+          # A ready-made copy. Homebrew compiles it from source on the Intel Macs, which takes over 20 minutes.
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.45.3/xcodegen.zip
+          echo "0c90f4d28ca57335f9fa78cf5bf6dabfe20a232036dabe36de2eef79cb7c0878  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Build
         if: steps.turn.outputs.go == 'yes'
         run: |
