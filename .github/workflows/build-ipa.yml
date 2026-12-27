@@ -1,7 +1,6 @@
 name: Build IPA
+# The Mac version of the build, started by hand. "Build IPA without a Mac" is the everyday one.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

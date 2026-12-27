@@ -221,7 +221,8 @@
       }
       fallBack(REASONS[why] || REASONS.lost);
     },
-    onRadio: function () { if (link.radio === 'on' && phase === 'idle') { link.scan(); reconnectLast(); } drawConnect(); },
+    onRadio: function () { if ((link.radio === 'off' || link.radio === 'denied') && phase === 'connecting') { wanted = null; fallBack(''); }
+      if (link.radio === 'on' && phase === 'idle') { link.scan(); reconnectLast(); } drawConnect(); },
     onFound: function (m) { found[m.id] = m; if (phase === 'idle') drawConnect(); }
   };
   function reconnectLast() {

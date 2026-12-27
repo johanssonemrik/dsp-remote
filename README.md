@@ -6,8 +6,10 @@ Controls a For-X XQ-48DSP V3 car audio processor over Bluetooth. It is a new app
 
 1. Make a new repository on GitHub. Private is fine.
 2. Upload everything in this folder, including the hidden `.github` folder.
-3. Open **Actions**, choose **Build IPA**, and wait for the green tick.
+3. Open **Actions**, choose **Build IPA without a Mac**, and wait for the green tick. It takes a minute or two.
 4. Open the finished run, download **DSPRemote-ipa** and unzip it. Inside is `DSPRemote.ipa`.
+
+You can also run `linux-build/build.sh` on any Linux computer. **Build IPA** does the same on a real Mac with Xcode, but GitHub's Macs often have long queues.
 
 ## Put it on the iPhone
 
@@ -46,6 +48,7 @@ With a Mac: `brew install xcodegen && xcodegen generate`, open `DSPRemote.xcodep
 | `www/ble.js` | Links to the iPhone app, Web Bluetooth and the demo |
 | `www/sim.js` | A simulated DSP for the demo and tests |
 | `ios/Sources` | The iPhone app around it, with the Bluetooth radio |
+| `linux-build` | The same iPhone app written so it builds without a Mac, plus a fake iOS to test it |
 | `project.yml` | Recipe for the Xcode project |
 | `.github/workflows` | Builds the IPA, and an optional web version for the Bluefy browser |
 

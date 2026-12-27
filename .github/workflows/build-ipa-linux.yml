@@ -1,0 +1,24 @@
+name: Build IPA without a Mac
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the DSP engine
+        run: node --test tests/*.test.js
+      - name: Build
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q clang-18 lld-18 python3-pil zip
+          sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+          linux-build/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DSPRemote-ipa
+          path: out/DSPRemote.ipa
+          if-no-files-found: error
