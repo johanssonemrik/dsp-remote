@@ -1,0 +1,26 @@
+name: Try again if no Mac was free
+# GitHub cancels a build that has waited about 15 minutes without getting a Mac.
+# This starts it again, at most 8 times. A build that did start is left alone.
+on:
+  workflow_run:
+    workflows: [Build IPA]
+    types: [completed]
+permissions:
+  actions: write
+jobs:
+  again:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 9
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          TRY: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$TRY/jobs" --jq '[.jobs[] | select((.steps | length) > 0)] | length')
+          if [ "$started" = "0" ]; then
+            gh run rerun "$RUN" --repo "$GITHUB_REPOSITORY"
+          else
+            echo "A Mac did start on this one, so it is not started again."
+          fi

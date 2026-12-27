@@ -3,32 +3,56 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
 jobs:
   ipa:
-    runs-on: macos-26-intel  # the arm64 Macs (macos-latest) often have long queues
+    # GitHub is often short of Macs, so this asks for two kinds at once.
+    # The first one to start does the build and the other one stops straight away.
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
+      - name: Stop if the other Mac got here first
+        id: turn
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          others=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+            --jq '[.jobs[] | select((.runner_name // "") != "" and .runner_name != env.RUNNER_NAME) | select(.status == "in_progress" or .conclusion == "success")] | length')
+          if [ "$others" = "0" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.turn.outputs.go == 'yes'
       - name: Test the DSP engine
+        if: steps.turn.outputs.go == 'yes'
         run: node --test tests/*.test.js
       - name: Make the Xcode project
+        if: steps.turn.outputs.go == 'yes'
         run: |
           brew install xcodegen
           xcodegen generate
       - name: Build
+        if: steps.turn.outputs.go == 'yes'
         run: |
           set -o pipefail
           xcodebuild -project DSPRemote.xcodeproj -scheme DSPRemote -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
       - name: Pack the IPA
+        if: steps.turn.outputs.go == 'yes'
         run: |
           mkdir -p out/Payload
           cp -R build/Build/Products/Release-iphoneos/DSPRemote.app out/Payload/
           test -f out/Payload/DSPRemote.app/www/index.html
           cd out && zip -qry DSPRemote.ipa Payload
       - uses: actions/upload-artifact@v4
+        if: steps.turn.outputs.go == 'yes'
         with:
           name: DSPRemote-ipa
           path: out/DSPRemote.ipa
           if-no-files-found: error
+          overwrite: true
