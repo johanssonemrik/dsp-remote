@@ -1,0 +1,5 @@
+build/
+out/
+DSPRemote.xcodeproj/
+ios/Info.plist
+.DS_Store

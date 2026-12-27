@@ -1,0 +1,34 @@
+name: Build IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the DSP engine
+        run: node --test tests/*.test.js
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project DSPRemote.xcodeproj -scheme DSPRemote -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Pack the IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/DSPRemote.app out/Payload/
+          test -f out/Payload/DSPRemote.app/www/index.html
+          cd out && zip -qry DSPRemote.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DSPRemote-ipa
+          path: out/DSPRemote.ipa
+          if-no-files-found: error
