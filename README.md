@@ -2,7 +2,7 @@
 
 Control your **For-X XQ-48DSP V3** car audio processor from an iPhone. The official app is only for Android, so this one fills the gap.
 
-### [Download DSPRemote.ipa](https://github.com/johanssonemrik/dsp-remote/releases/latest/download/DSPRemote.ipa)
+### [Download DSPRemote.ipa](https://github.com/johanssonemrik/dsp-remote/raw/main/download/DSPRemote.ipa)
 
 <p>
   <img src="docs/home.png" width="250" alt="Home screen with volume, subwoofer level, source, USB player and presets">
@@ -34,7 +34,7 @@ Then install [Sideloadly](https://sideloadly.io).
 
 **3. Install the app**
 
-1. [Download DSPRemote.ipa](https://github.com/johanssonemrik/dsp-remote/releases/latest/download/DSPRemote.ipa).
+1. [Download DSPRemote.ipa](https://github.com/johanssonemrik/dsp-remote/raw/main/download/DSPRemote.ipa).
 2. Open Sideloadly and drag the file into it.
 3. Enter your Apple ID and press **Start**. Sideloadly asks for your password to sign the app. You can use a separate Apple ID if you don't want to enter your main one.
 4. Wait until it says **Done**.
